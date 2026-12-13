@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>北極星客廳</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<!-- 北極星客廳 v2：LINE 登入＋週報。網頁只有畫面，資料都在 Google 試算表，要 LINE 登入的成員才拿得到 -->
+<style>
+  :root{
+    --wood:#A9876E; --wood-dk:#8A6B55; --clay:#C98F74; --clay-dk:#B06A4C; --sage:#8C9C86;
+    --cream:#FAF6F0; --paper:#F3E9DE; --line:#E6DACB; --ink:#4A403A; --mute:#8F857C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans TC',sans-serif;background:#EFE8DF;color:var(--ink);-webkit-text-size-adjust:100%}
+  .app{max-width:560px;margin:0 auto;background:var(--cream);min-height:100vh;padding-bottom:100px}
+  .hide{display:none!important}
+
+  header{background:var(--wood);color:#fff;padding:16px 18px 14px}
+  header .t{font-size:13px;font-weight:700;opacity:.9}
+  header h1{font-size:22px;font-weight:900;margin-top:2px}
+  header p{font-size:12px;opacity:.9;margin-top:4px}
+  .week{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:rgba(255,255,255,.16);border-radius:12px;padding:6px 8px}
+  .week button{font:inherit;font-size:18px;font-weight:900;color:#fff;background:none;border:0;width:34px;height:30px;border-radius:8px;cursor:pointer}
+  .week button:disabled{opacity:.3}
+  .week div{text-align:center}
+  .week b{display:block;font-size:16px}
+  .week span{font-size:12px;opacity:.9}
+
+  .room{container-type:inline-size;position:relative;margin:14px 14px 0;border-radius:18px;overflow:hidden;background:#fff}
+  .room > img{width:100%;display:block}
+  .tok{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;font:inherit;padding:0}
+  .tok .face{width:9cqw;height:9cqw;max-width:48px;max-height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4.5cqw,22px)}
+  .tok .fig{display:block;width:12.5cqw;height:12.5cqw;max-width:70px;max-height:70px}
+  .tok .fig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  .tok .tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;background:rgba(255,255,255,.92);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  .tok .ok{position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:var(--sage);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+  .roomhint{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
+
+  section{margin:18px 14px 0}
+  h2{font-size:16px;font-weight:900;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+  h2 small{font-size:12px;font-weight:500;color:var(--mute)}
+  .prog{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .prog div{border-radius:12px;padding:8px 2px;text-align:center;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);opacity:.55}
+  .prog div.y{opacity:1}
+  .prog div b{display:block;font-size:18px;line-height:1.2}
+  .bar{height:8px;border-radius:99px;background:var(--paper);margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .3s}
+  .wkhint{font-size:11px;color:var(--mute);margin-top:6px}
+
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+  .av{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .av img{width:88%;height:88%;object-fit:contain}
+  .card .av{width:44px;height:44px;font-size:20px}
+  .card .main{flex:1;min-width:0}
+  .card .nm{font-weight:900;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .card .ot{font-size:13px;margin-top:3px}
+  .card .ot b{color:var(--wood-dk)}
+  .card .pv{font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+  .st.done{background:#E3EADF;color:#5E7158}
+  .st.not{background:#EEE8E1;color:var(--mute)}
+  .st.note{background:#F5E6C8;color:#8A6A2E}
+  .st.wait{background:var(--paper);color:var(--mute)}
+
+  .fab{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--cream) 30%);z-index:5}
+  .fab .in{max-width:532px;margin:0 auto;display:flex;gap:8px}
+  .btn{flex:1;font:inherit;font-weight:900;font-size:15px;border:0;border-radius:14px;padding:13px;color:#fff;cursor:pointer;text-align:center;text-decoration:none;display:block}
+  .btn.main{background:var(--clay-dk)}
+  .btn.sub{background:var(--sage)}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn:disabled{opacity:.5}
+
+  .mask{position:fixed;inset:0;background:rgba(40,30,25,.35);display:none;z-index:10}
+  .mask.show{display:block}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--cream);border-radius:22px 22px 0 0;z-index:11;transition:transform .28s ease}
+  .sheet.show{transform:translate(-50%,0)}
+  .sh{padding:16px 18px 12px;display:flex;gap:12px;align-items:center;position:sticky;top:0;background:var(--cream);border-bottom:1px solid var(--line);z-index:1}
+  .sh .av{width:56px;height:56px;font-size:26px}
+  .sh h3{font-size:20px;font-weight:900}
+  .sh small{font-size:12px;color:var(--mute)}
+  .sh .x{margin-left:auto;font:inherit;font-size:22px;border:0;background:var(--paper);width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--ink)}
+  .sb{padding:14px 18px 30px}
+  .star{background:var(--wood);color:#fff;border-radius:16px;padding:14px 16px}
+  .star .w{font-size:13px;opacity:.9}
+  .star .w b{font-size:20px;display:block;margin:2px 0 6px}
+  .star p{font-size:14px;font-weight:700;margin:4px 0;line-height:1.5}
+  .star p::before{content:"★ ";color:#F6DFA4}
+  .tabs{display:flex;gap:6px;margin:16px 0 10px}
+  .tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px;cursor:pointer}
+  .tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.6}
+  .box h4{font-size:14px;font-weight:900;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .box h4 small{font-weight:500;color:var(--mute);font-size:12px;margin-right:auto}
+  .box dt{color:var(--mute);font-size:12px;margin-top:6px}
+  .box dd{margin:0;white-space:pre-wrap}
+  .box .hb{display:block}
+  .area{margin-top:10px}
+  .area b{font-size:13px}
+  .empty{font-size:13px;color:var(--mute);text-align:center;padding:16px 0}
+  .msg{text-align:center;color:var(--mute);font-size:14px;padding:40px 20px;line-height:1.8}
+
+  /* 週報表單 */
+  .fb{padding:16px 16px 20px}
+  .part{font-size:13px;font-weight:900;color:var(--wood-dk);letter-spacing:1px;border-bottom:2px solid var(--line);padding-bottom:4px;margin:4px 0 14px}
+  .part.next{margin-top:24px}
+  .q{margin-bottom:16px}
+  .q > p{font-size:14px;font-weight:700;margin-bottom:6px}
+  .q > p small{font-weight:400;color:var(--mute);font-size:12px}
+  .must{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--clay-dk);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .given{background:var(--paper);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;margin-bottom:8px}
+  .opts{display:flex;gap:6px}
+  .opts button{flex:1;font:inherit;font-weight:700;font-size:13px;border:2px solid var(--line);border-radius:10px;padding:9px 0;background:#fff;color:var(--ink);cursor:pointer}
+  .opts button.on{background:var(--sage);border-color:var(--sage);color:#fff}
+  input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}
+  input[type=text]:focus,textarea:focus{border-color:var(--wood)}
+  textarea{min-height:70px;resize:vertical;line-height:1.5}
+  .opts + textarea{margin-top:8px;min-height:48px}
+  .hlist{display:flex;flex-direction:column;gap:6px}
+  .hlist label{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;cursor:pointer}
+  .hlist input{width:20px;height:20px;accent-color:var(--sage)}
+  .hlist label.on{border-color:var(--sage);background:#EEF1EA}
+  .nh{display:flex;flex-direction:column;gap:6px}
+  .wkpick{display:flex;gap:6px;margin-top:10px}
+  .wkpick button{flex:1;font:inherit;font-size:12px;font-weight:700;border:0;border-radius:99px;padding:5px 0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+  .wkpick button.on{background:#fff;color:var(--wood-dk)}
+  .err{color:#B3413A;font-size:13px;font-weight:700;text-align:center;margin-top:10px;min-height:18px}
+  .tip{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
+
+  .who{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .who button{font:inherit;font-weight:900;font-size:16px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 讀取中／錯誤 -->
+  <div id="vMsg"><header><div class="t">⭐ 小天使飛向目標團</div><h1>北極星客廳</h1></header><p class="msg" id="msgTxt">開門中…</p></div>
+
+  <!-- 第一次：選名字 -->
+  <div id="vBind" class="hide">
+    <header><div class="t">⭐ 小天使飛向目標團</div><h1>歡迎來到北極星客廳</h1><p>第一次來，跟小幫手說你是誰 😊</p></header>
+    <section><p style="font-size:14px;line-height:1.7">選一次就好，之後用這個 LINE 打開都會認得你。<br>選錯了請找 kelly 幫你改。</p>
+      <div class="who" id="whoList"></div></section>
+  </div>
+
+  <!-- 客廳 -->
+  <div id="vLobby" class="hide">
+    <header>
+      <div class="t">⭐ 小天使飛向目標團</div>
+      <h1>北極星客廳</h1>
+      <div class="week">
+        <button id="prev" type="button" aria-label="上一週">‹</button>
+        <div><b id="wkTitle"></b><span id="wkDate"></span></div>
+        <button id="next" type="button" aria-label="下一週">›</button>
+      </div>
+    </header>
+    <div class="room" id="room"><img src="img/room.webp" alt="北極星客廳"></div>
+    <p class="roomhint">點角色，看他的北極星和週報</p>
+    <section>
+      <h2>這週完成度 <small id="progTxt"></small></h2>
+      <div class="prog" id="prog"></div>
+      <div class="bar"><i id="progBar"></i></div>
+      <p class="wkhint">週一到週五顯示上週誰寫好了；週六早上換新的一週。</p>
+    </section>
+    <section>
+      <h2>這週小復盤</h2>
+      <div class="cards" id="cards"></div>
+    </section>
+    <div class="fab"><div class="in">
+      <button class="btn main" type="button" id="goReport">📝 填我的週報</button>
+    </div></div>
+  </div>
+
+  <!-- 週報表單 -->
+  <div id="vReport" class="hide">
+    <header>
+      <div class="t">⭐ 北極星客廳</div>
+      <h1 id="fTitle"></h1>
+      <p id="fDate"></p>
+      <div class="wkpick" id="wkPick"></div>
+    </header>
+    <div class="fb">
+      <div class="part">這週回顧</div>
+      <div class="q"><p>🎯 這週行動（One Thing）<em class="must">必填</em></p>
+        <div class="given" id="fOtGiven"></div>
+        <input type="text" id="fOt" maxlength="200" placeholder="這週想完成的一件事">
+        <div class="opts" id="fSt" style="margin-top:8px">
+          <button type="button" data-v="done">✅ 完成</button><button type="button" data-v="not">❌ 沒完成</button><button type="button" data-v="note">💬 如說明</button>
+        </div>
+        <textarea id="fNote" maxlength="1000" placeholder="補充說明（可不填）：做到幾成、卡在哪裡……"></textarea>
+      </div>
+      <div class="q" id="fHabitsQ"><p>🌱 這週要培養的小習慣 <small>（上週寫的，有做到就打勾）</small></p>
+        <div class="hlist" id="fHabits"></div></div>
+      <div class="q"><p>✍️ 這週心得</p><textarea id="fFeel" maxlength="2000" placeholder="想寫什麼都可以……"></textarea></div>
+
+      <div class="part next">下週計畫</div>
+      <div class="q"><p>🎯 下週行動（One Thing）<em class="must">必填</em></p>
+        <input type="text" id="fNext" maxlength="200" placeholder="一行就好，例：週末爬一座山"></div>
+      <div class="q"><p>🌱 下週要培養的小習慣 <small>（最多 3 個，可不填）</small></p>
+        <div class="nh"><input type="text" class="fNh" maxlength="100" placeholder="1."><input type="text" class="fNh" maxlength="100" placeholder="2."><input type="text" class="fNh" maxlength="100" placeholder="3."></div></div>
+
+      <button class="btn main" type="button" id="fSend">送出</button>
+      <p class="err" id="fErr"></p>
+      <p class="tip" id="fTip">送出後，會用你的 LINE 在群組說一聲「我寫好了」</p>
+      <button class="btn ghost" type="button" id="fBack" style="margin-top:14px">← 回客廳</button>
+    </div>
+  </div>
+
+  <!-- 送出成功 -->
+  <div id="vDone" class="hide">
+    <header><div class="t">⭐ 北極星客廳</div><h1>寫好了！🎉</h1></header>
+    <p class="msg" id="doneTxt"></p>
+    <section><button class="btn main" type="button" id="doneLobby">🏠 去客廳看看大家</button></section>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="sh"><div class="av" id="pAv"></div><div><h3 id="pName"></h3><small id="pSub"></small></div><button class="x" id="close" type="button" aria-label="關閉">×</button></div>
+  <div class="sb">
+    <div class="star" id="pStar"></div>
+    <div class="tabs"><button type="button" class="on" data-t="week">週報紀錄</button><button type="button" data-t="goal">2027 北極星</button></div>
+    <div id="pBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 設定（kelly 在 LINE Developers 做好後填進來） ===== */
+var LIFF_ID = '__LIFF_ID__';
+var API_URL = '__API_URL__';
+
+var PEOPLE = [
+  {n:'kelly', c:'#EBCFCB', e:'🐰', img:'img/kelly.webp',   x:27,   y:49},
+  {n:'西卡',  c:'#D3DFCD', e:'🦊',                          x:37.5, y:61},
+  {n:'品露',  c:'#F0E2C2', e:'🐱', img:'img/pinlu.webp',   x:54,   y:54},
+  {n:'呼瑪',  c:'#DCD3E6', e:'🐦', img:'img/huma.webp',    x:72,   y:59},
+  {n:'袖珍',  c:'#CFDBE6', e:'🐿️', img:'img/xiuzhen.webp', x:62,   y:46}
+];
+var ST = {done:['done','✅ 完成'], not:['not','❌ 沒完成'], note:['note','💬 如說明']};
+var MOCK = /[?&]mock=1/.test(location.search);
+var VIEW = (new URLSearchParams(location.search)).get('view') || '';
+var D = null, ME = '', WEEKS = [], cur = 0, openIdx = 0;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function av(p){ return p.img ? '<img src="'+p.img+'" alt="">' : p.e; }
+function show(id){ ['vMsg','vBind','vLobby','vReport','vDone'].forEach(function(v){ $(v).classList.toggle('hide', v!==id); }); window.scrollTo(0,0); }
+function say(t){ $('msgTxt').innerHTML = t; show('vMsg'); }
+
+/* ===== 週次（台北時間，週一到週日） ===== */
+function tpeNow(){ var d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000); }
+function pad(n){ return (n<10?'0':'')+n; }
+function key(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fromKey(k){ var a = k.split('-'); return new Date(+a[0], +a[1]-1, +a[2]); }
+function addDays(k, n){ var d = fromKey(k); d.setDate(d.getDate()+n); return key(d); }
+function mondayOf(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var w = (x.getDay()+6)%7; x.setDate(x.getDate()-w); return key(x); }
+function isoWeek(k){ var d = fromKey(k); d.setDate(d.getDate()+3); var y = new Date(d.getFullYear(),0,4); return 1 + Math.round(((d - y)/86400000 - 3 + (y.getDay()+6)%7)/7); }
+function md(k){ var d = fromKey(k); return (d.getMonth()+1)+'/'+d.getDate(); }
+function range(k){ return md(k)+' – '+md(addDays(k,6)); }
+var THIS_WK = mondayOf(tpeNow());
+var WEEKEND = [0,6].indexOf(tpeNow().getDay()) > -1;
+var SHOW_WK = WEEKEND ? THIS_WK : addDays(THIS_WK, -7);   // 週一到週五看上週、週末看這週
+
+/* ===== 跟試算表要資料 ===== */
+function api(body){
+  if (MOCK) return mockApi(body);
+  return liff.getIDToken ? Promise.resolve(liff.getIDToken()).then(function(tok){
+    body.idToken = tok;
+    return fetch(API_URL, {method:'POST', body: JSON.stringify(body)}).then(function(r){ return r.json(); });
+  }).then(function(res){
+    if (!res.ok && (res.error === 'RELOGIN' || res.error === 'NOLOGIN')){ liff.logout(); liff.login({redirectUri: location.href}); return new Promise(function(){}); }
+    if (!res.ok) throw new Error(res.error || '出了點問題');
+    return res;
+  }) : Promise.reject(new Error('LINE 沒有載入'));
+}
+
+function start(){
+  if (MOCK) return load();
+  if (LIFF_ID.indexOf('__') === 0) return say('客廳還在布置中 🙏<br>（還沒設定 LINE 登入）');
+  liff.init({liffId: LIFF_ID}).then(function(){
+    if (!liff.isLoggedIn()){ liff.login({redirectUri: location.href}); return; }
+    load();
+  }).catch(function(e){ say('LINE 登入失敗了 🙏<br><small>'+esc(e.message)+'</small>'); });
+}
+
+function load(){
+  api({action:'lobby'}).then(function(res){
+    if (res.needBind) return showBind(res.free);
+    D = res; ME = res.me;
+    buildWeeks();
+    if (VIEW === 'report') openReport(); else { renderLobby(); show('vLobby'); }
+  }).catch(function(e){ say('讀不到資料，等一下再試試 🙏<br><small>'+esc(e.message)+'</small>'); });
+}
+
+function showBind(free){
+  if (!free.length) return say('5 個位子都有人了 🤔<br>如果你是成員，請找 kelly 幫忙');
+  $('whoList').innerHTML = free.map(function(n){ return '<button type="button" data-n="'+esc(n)+'">'+esc(n)+'</button>'; }).join('');
+  Array.prototype.forEach.call($('whoList').children, function(b){
+    b.onclick = function(){
+      if (!confirm('確定你是「'+b.dataset.n+'」嗎？選了就不能自己改喔')) return;
+      say('記下來囉…');
+      api({action:'bind', name:b.dataset.n}).then(load).catch(function(e){ say(esc(e.message)); });
+    };
+  });
+  show('vBind');
+}
+
+/* ===== 客廳 ===== */
+function rep(wk, n){ return (D.reports[wk] || {})[n]; }
+function thisOt(wk, n){ var r = rep(wk, n), prev = rep(addDays(wk,-7), n); return (r && r.ot) || (prev && prev.next) || ''; }
+function buildWeeks(){
+  var set = {}; set[SHOW_WK] = 1;
+  Object.keys(D.reports || {}).forEach(function(k){ if (k <= THIS_WK) set[k] = 1; });
+  WEEKS = Object.keys(set).sort();
+  cur = WEEKS.indexOf(SHOW_WK);
+}
+function renderLobby(){
+  var wk = WEEKS[cur];
+  $('wkTitle').textContent = '第 '+isoWeek(wk)+' 週' + (wk === THIS_WK ? '（這週）' : wk === addDays(THIS_WK,-7) ? '（上週）' : '');
+  $('wkDate').textContent = range(wk);
+  $('prev').disabled = cur === 0; $('next').disabled = cur === WEEKS.length-1;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tok'), function(t){ t.remove(); });
+  PEOPLE.forEach(function(p, i){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tok';
+    b.style.left = p.x+'%'; b.style.top = p.y+'%';
+    b.innerHTML = (p.img ? '<span class="fig"><img src="'+p.img+'" alt=""></span>' : '<span class="face" style="background:'+p.c+'">'+p.e+'</span>') +
+      '<span class="tag">'+esc(p.n)+'</span>' + (rep(wk, p.n) ? '<span class="ok">✓</span>' : '');
+    b.onclick = function(){ openP(i); };
+    $('room').appendChild(b);
+  });
+
+  var n = PEOPLE.filter(function(p){ return rep(wk, p.n); }).length;
+  $('progTxt').textContent = n+' / '+PEOPLE.length+' 人寫好了';
+  $('progBar').style.width = (n/PEOPLE.length*100)+'%';
+  $('prog').innerHTML = PEOPLE.map(function(p){ var y = rep(wk, p.n);
+    return '<div class="'+(y?'y':'')+'" style="background:'+(y?p.c:'#fff')+'"><b>'+(y?'✅':'⬜')+'</b>'+esc(p.n)+'</div>'; }).join('');
+
+  $('cards').innerHTML = PEOPLE.map(function(p, i){
+    var r = rep(wk, p.n), st = r ? ST[r.st] || ST.note : ['wait','還沒寫'], ot = thisOt(wk, p.n);
+    return '<button class="card" type="button" data-i="'+i+'"><span class="av" style="background:'+p.c+'">'+av(p)+'</span><span class="main">'+
+      '<span class="nm">'+esc(p.n)+'<span class="st '+st[0]+'">'+st[1]+'</span></span>'+
+      '<span class="ot" style="display:block">One Thing：<b>'+esc(ot || '（還沒定）')+'</b></span>'+
+      '<span class="pv" style="display:block">'+(r ? (r.feel ? '💬 '+esc(r.feel) : '已經寫好了 ✨') : '這週還沒寫 🌟')+'</span></span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.card'), function(c){ c.onclick = function(){ openP(+c.dataset.i); }; });
+}
+$('prev').onclick = function(){ if (cur > 0){ cur--; renderLobby(); } };
+$('next').onclick = function(){ if (cur < WEEKS.length-1){ cur++; renderLobby(); } };
+$('goReport').onclick = openReport;
+
+/* ===== 個人頁 ===== */
+function openP(i){
+  openIdx = i; var p = PEOPLE[i], g = D.goals[p.n];
+  $('pAv').style.background = p.c; $('pAv').innerHTML = av(p);
+  $('pName').textContent = p.n;
+  var cnt = Object.keys(D.reports).filter(function(k){ return D.reports[k][p.n]; }).length;
+  $('pSub').textContent = '已經寫了 '+cnt+' 週週報';
+  $('pStar').innerHTML = g ? '<div class="w">2027 的一個字<b>「'+esc(g.word)+'」</b></div>' + g.stars.filter(String).map(function(s){ return '<p>'+esc(s)+'</p>'; }).join('')
+    : '<div class="w">2027 北極星<b>還沒寫 ✍️</b></div>' + (p.n === ME ? '<p style="font-weight:500"><a style="color:#fff" href="'+esc(D.goalUrl)+'">點這裡寫我的北極星</a></p>' : '');
+  setTab('week');
+  $('mask').classList.add('show'); $('sheet').classList.add('show'); $('sheet').scrollTop = 0;
+}
+function closeP(){ $('mask').classList.remove('show'); $('sheet').classList.remove('show'); }
+$('mask').onclick = closeP; $('close').onclick = closeP;
+function setTab(t){
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.classList.toggle('on', b.dataset.t === t); });
+  var p = PEOPLE[openIdx];
+  if (t === 'week'){
+    var ks = Object.keys(D.reports).filter(function(k){ return D.reports[k][p.n]; }).sort().reverse();
+    $('pBody').innerHTML = ks.map(function(k){
+      var r = D.reports[k][p.n], st = ST[r.st] || ST.note;
+      return '<div class="box"><h4>第 '+isoWeek(k)+' 週 <small>'+range(k)+'</small><span class="st '+st[0]+'">'+st[1]+'</span></h4><dl>'+
+        '<dt>🎯 這週行動</dt><dd>'+esc(r.ot)+(r.note ? '\n<span style="color:#8F857C">'+esc(r.note)+'</span>' : '')+'</dd>'+
+        (r.habits.length ? '<dt>🌱 小習慣</dt><dd>'+r.habits.map(function(h){ return '<span class="hb">'+(h.ok?'✅':'⬜')+' '+esc(h.t)+'</span>'; }).join('')+'</dd>' : '')+
+        (r.feel ? '<dt>✍️ 心得</dt><dd>'+esc(r.feel)+'</dd>' : '')+
+        '<dt>➡️ 下週行動</dt><dd>'+esc(r.next)+'</dd></dl></div>';
+    }).join('') || '<p class="empty">還沒有週報</p>';
+  } else {
+    var g = D.goals[p.n];
+    if (!g){ $('pBody').innerHTML = '<p class="empty">還沒寫 2027 北極星</p>'; return; }
+    var html = g.ask ? '<div class="box"><h4>💌 希望小天使怎麼陪我</h4><div style="white-space:pre-wrap">'+esc(g.ask)+'</div></div>' : '';
+    var parts = '';
+    (D.areas || []).forEach(function(a){
+      var qs = '';
+      a.qs.forEach(function(q, j){ var v = (g.answers||{})[a.key+j]; if (v && v.text) qs += '<dt>'+esc(q)+'</dt><dd>'+esc(v.text)+'</dd>'; });
+      if (qs) parts += '<dl class="area"><b>'+a.icon+' '+esc(a.name)+'</b>'+qs+'</dl>';
+    });
+    if (parts) html += '<div class="box"><h4>🧭 各面向想做的事</h4>'+parts+'</div>';
+    if (p.n === ME) html += '<a class="btn ghost" style="margin-top:4px" href="'+esc(D.goalUrl)+'">✏️ 改我的北極星</a>';
+    $('pBody').innerHTML = html || '<p class="empty">沒有更多內容</p>';
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.onclick = function(){ setTab(b.dataset.t); }; });
+
+/* ===== 週報表單 ===== */
+var F = {wk: SHOW_WK, st: ''};
+function openReport(){
+  closeP();
+  var choices = WEEKEND ? [THIS_WK, addDays(THIS_WK,-7)] : [addDays(THIS_WK,-7), THIS_WK];
+  $('wkPick').innerHTML = choices.map(function(k){
+    return '<button type="button" data-k="'+k+'">'+(k === THIS_WK ? '這週' : '上週')+' '+range(k)+'</button>'; }).join('');
+  Array.prototype.forEach.call($('wkPick').children, function(b){ b.onclick = function(){ fillForm(b.dataset.k); }; });
+  fillForm(SHOW_WK);
+  show('vReport');
+}
+function fillForm(wk){
+  F.wk = wk;
+  Array.prototype.forEach.call($('wkPick').children, function(b){ b.classList.toggle('on', b.dataset.k === wk); });
+  $('fTitle').textContent = ME+' 的第 '+isoWeek(wk)+' 週';
+  $('fDate').textContent = range(wk);
+  var mine = rep(wk, ME), prev = rep(addDays(wk,-7), ME);
+  var ot = (prev && prev.next) || '';
+  if (ot){ $('fOtGiven').textContent = ot; $('fOtGiven').classList.remove('hide'); $('fOt').classList.add('hide'); }
+  else { $('fOtGiven').classList.add('hide'); $('fOt').classList.remove('hide'); $('fOt').value = mine ? mine.ot : ''; }
+  F.ot = ot;
+  setSt(mine ? mine.st : '');
+  $('fNote').value = mine ? mine.note : '';
+  var habits = prev ? prev.nextHabits : [];
+  $('fHabitsQ').classList.toggle('hide', !habits.length);
+  $('fHabits').innerHTML = habits.map(function(h, i){
+    var ok = mine && mine.habits[i] && mine.habits[i].ok;
+    return '<label class="'+(ok?'on':'')+'"><input type="checkbox" data-t="'+esc(h)+'"'+(ok?' checked':'')+'>'+esc(h)+'</label>'; }).join('');
+  Array.prototype.forEach.call($('fHabits').querySelectorAll('input'), function(c){ c.onchange = function(){ c.parentNode.classList.toggle('on', c.checked); }; });
+  $('fFeel').value = mine ? mine.feel : '';
+  $('fNext').value = mine ? mine.next : '';
+  var nh = mine ? mine.nextHabits : [];
+  Array.prototype.forEach.call(document.querySelectorAll('.fNh'), function(x, i){ x.value = nh[i] || ''; });
+  $('fSend').textContent = mine ? '更新週報' : '送出';
+  $('fErr').textContent = '';
+}
+function setSt(v){ F.st = v; Array.prototype.forEach.call($('fSt').children, function(b){ b.classList.toggle('on', b.dataset.v === v); }); }
+Array.prototype.forEach.call($('fSt').children, function(b){ b.onclick = function(){ setSt(b.dataset.v); }; });
+$('fBack').onclick = function(){ renderLobby(); show('vLobby'); };
+
+$('fSend').onclick = function(){
+  var r = {
+    week: F.wk, ot: F.ot || $('fOt').value.trim(), st: F.st, note: $('fNote').value.trim(),
+    habits: Array.prototype.map.call($('fHabits').querySelectorAll('input'), function(c){ return {t: c.dataset.t, ok: c.checked}; }),
+    feel: $('fFeel').value.trim(), next: $('fNext').value.trim(),
+    nextHabits: Array.prototype.map.call(document.querySelectorAll('.fNh'), function(x){ return x.value.trim(); }).filter(String)
+  };
+  var err = !r.ot ? '「這週行動」還沒寫' : !r.st ? '「這週行動」還沒選：完成／沒完成／如說明' : !r.next ? '「下週行動」還沒寫' : '';
+  $('fErr').textContent = err; if (err) return;
+  var again = !!rep(F.wk, ME);
+  $('fSend').disabled = true; $('fSend').textContent = '送出中…';
+  api({action:'saveReport', report:r}).then(function(){
+    D.reports[F.wk] = D.reports[F.wk] || {};
+    D.reports[F.wk][ME] = {ot:r.ot, st:r.st, note:r.note, habits:r.habits, feel:r.feel, next:r.next, nextHabits:r.nextHabits};
+    buildWeeks(); cur = WEEKS.indexOf(F.wk);
+    var sent = Promise.resolve(false);
+    if (!MOCK && !again && liff.isInClient && liff.isInClient()){
+      sent = liff.sendMessages([{type:'text', text:'✅ 我寫好了！'}]).then(function(){ return true; }).catch(function(){ return false; });
+    }
+    return sent.then(function(ok){
+      $('doneTxt').innerHTML = again ? '週報更新好了 ✨' : ok ? '已經幫你在群組說「我寫好了」✨' : '週報收到了 ✨<br><small>（不是從群組打開的，記得自己在群組說一聲喔）</small>';
+      show('vDone');
+    });
+  }).catch(function(e){ $('fErr').textContent = e.message; })
+  .then(function(){ $('fSend').disabled = false; $('fSend').textContent = '送出'; });
+};
+$('doneLobby').onclick = function(){ renderLobby(); show('vLobby'); };
+
+/* ===== 本機預覽用假資料（網址加 ?mock=1） ===== */
+function mockApi(b){
+  var lw = addDays(THIS_WK,-7), pw = addDays(THIS_WK,-14);
+  var reports = {}; reports[pw] = {kelly:{ot:'做完講座大綱',st:'done',note:'',habits:[],feel:'大綱定了心就定了',next:'把講座簡報做完',nextHabits:['早上喝一杯水','11 點前上床']},
+                                   '西卡':{ot:'每天走 8000 步',st:'note',note:'下雨三天沒走',habits:[],feel:'改去百貨公司走',next:'週末爬一座山',nextHabits:[]}};
+  reports[lw] = {kelly:{ot:'把講座簡報做完',st:'done',note:'',habits:[{t:'早上喝一杯水',ok:true},{t:'11 點前上床',ok:false}],feel:'簡報做完了，好爽',next:'講座順利上完',nextHabits:['早上喝一杯水','每天伸展 5 分鐘']}};
+  if (b.action === 'saveReport') return Promise.resolve({ok:true});
+  return Promise.resolve({ok:true, me:'kelly', reports:reports, goalUrl:'#',
+    areas:[{key:'health',icon:'💪',name:'健康',qs:['2027 想讓身體多做什麼？','有沒有想挑戰的比賽或體驗？']}],
+    goals:{kelly:{word:'思考自己真正想要的人生體驗',stars:['堅持做一件事！維持一年','穩定現金流',''],ask:'有打卡機器人、更多的互動！',answers:{health0:{text:'伸展跟活動'}}}}});
+}
+
+start();
+</script>
+</body>
+</html>
