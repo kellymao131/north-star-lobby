@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凱莉小幫手怎麼用｜北極星客廳</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#A9876E;--green2:#8C9C86;--gold:#D9B98F;--cream:#FAF6F0;--orange:#C98F74;--gray:#8F857C;--ink:#4A403A;--sub:#F3E9DE}
+  body.sage{--green:#8A9A88;--green2:#B7A08A;--orange:#C79A86;--gold:#D9C7A8;--sub:#EEF1EA}
+  body.rose{--green:#B49390;--green2:#9AA79A;--orange:#C9A07E;--gold:#E3CBB4;--sub:#F5ECE9}
+  .themes{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+  .themes button{font:inherit;font-size:13px;font-weight:700;border:2px solid #d8cfc4;background:#fff;color:#4A403A;border-radius:99px;padding:6px 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .themes button.on{border-color:#4A403A}
+  .themes i{display:inline-block;width:14px;height:14px;border-radius:50%}
+  .nm{border-radius:6px;padding:0 4px;text-align:center}
+  .c1{background:#EBCFCB}.c2{background:#D3DFCD}.c3{background:#F0E2C2}.c4{background:#DCD3E6}.c5{background:#CFDBE6}
+  .mini span.c1,.mini span.c2,.mini span.c3,.mini span.c4,.mini span.c5{opacity:.45}
+  .mini span.y{opacity:1;font-weight:700}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans TC',sans-serif;background:#F1ECE5;color:var(--ink);padding:24px}
+  h1{font-size:22px;font-weight:900;color:var(--ink)}
+  .intro{font-size:14px;color:#6E655D;margin:6px 0 18px;max-width:1100px;line-height:1.6}
+  .cols{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .col h2{font-size:15px;font-weight:900;color:var(--ink);margin-bottom:8px}
+  .col h2 small{font-weight:400;color:#6E655D}
+  /* 手機 */
+  .phone{width:360px;border-radius:28px;background:#B9C4CC;padding:0 0 16px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+  .phone .bar{background:#2b2f3a;color:#fff;font-size:14px;font-weight:700;padding:12px 16px}
+  .chat{padding:12px 10px;display:flex;flex-direction:column;gap:12px}
+  .time{font-size:10px;color:#eef;align-self:flex-end;margin-left:4px}
+  .stamp{align-self:center;background:rgba(0,0,0,.18);color:#fff;font-size:11px;border-radius:99px;padding:2px 10px}
+  .row{display:flex;gap:6px;align-items:flex-end}
+  .row.me{justify-content:flex-end}
+  .ava{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;align-self:flex-start}
+  .who{font-size:11px;color:#fff;margin-bottom:2px}
+  .bubble-text{background:#fff;border-radius:14px;padding:8px 12px;font-size:13px;max-width:240px;line-height:1.5}
+  .me .bubble-text{background:#8de055}
+  /* Flex 卡片 */
+  .card{width:270px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .card.kilo{width:230px}
+  .hd{background:var(--green);color:#fff;padding:14px 16px}
+  .hd b{display:block;font-size:19px;font-weight:900}
+  .hd span{font-size:11px;color:#fff;opacity:.85}
+  .bd{padding:10px 14px}
+  .p{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+  .p:last-child{border-bottom:0}
+  .p .ck{width:20px;flex:none;text-align:center}
+  .p .nm{font-weight:900;color:var(--ink);width:44px;flex:none}
+  .p .ot{flex:1;color:#333;line-height:1.4}
+  .p.done .ot{color:#999}
+  .note{background:var(--sub);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--gray);margin-top:6px;line-height:1.5}
+  .ft{padding:10px 12px 12px;display:flex;gap:8px}
+  .btn{flex:1;border-radius:9px;color:#fff;font-weight:700;font-size:13px;text-align:center;padding:9px 4px}
+  .btn.o{background:var(--orange)} .btn.g{background:var(--green2)}
+  .ft.vcol{flex-direction:column;gap:6px}
+  .vote{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px}
+  .vote .vd{width:78px;font-weight:700;flex:none}
+  .vote .vb{flex:1;height:8px;background:#f0ebe4;border-radius:99px;overflow:hidden}
+  .vote .vb i{display:block;height:100%;background:var(--orange);border-radius:99px}
+  .vote .vn{width:34px;text-align:right;color:var(--gray);font-size:12px;flex:none}
+  .cheer{padding:14px 14px 12px;text-align:center}
+  .cheer .e{font-size:38px}
+  .cheer b{display:block;font-size:16px;font-weight:900;margin-top:2px}
+  .cheer p{font-size:12px;color:var(--gray)}
+  .mini{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:8px;font-size:11px}
+  .mini span{background:#f3f3f3;border-radius:99px;padding:2px 7px}
+  
+  /* 週報表單 */
+  .form{width:360px;background:var(--cream);border-radius:28px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+  .form .fh{background:var(--green);color:#fff;padding:16px 18px}
+  .form .fh small{color:var(--gold);font-weight:700;font-size:12px}
+  .form .fh b{display:block;font-size:20px;font-weight:900;margin-top:2px}
+  .form .fh span{font-size:12px;opacity:.85}
+  .fb{padding:14px 16px 18px}
+  .q{margin-bottom:14px}
+  .q p{font-size:13px;font-weight:700;margin-bottom:6px}
+  .q p small{font-weight:400;color:var(--gray)}
+  .opts{display:flex;gap:6px}
+  .opts span{flex:1;text-align:center;border:2px solid #e2d6c2;border-radius:10px;padding:7px 0;font-size:12px;font-weight:700;background:#fff}
+  .opts span.on{background:var(--green2);border-color:var(--green2);color:#fff}
+  .ta{background:#fff;border:2px solid #e2d6c2;border-radius:10px;padding:8px 10px;font-size:12px;color:#999;min-height:38px}
+  .part{font-size:12px;font-weight:900;color:var(--green);letter-spacing:1px;border-bottom:2px solid #e2d6c2;padding-bottom:4px;margin:2px 0 12px}
+  .part.next{margin-top:20px}
+  .must{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#B06A4C;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .given{background:var(--sub);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin-bottom:6px}
+  .pick span,.chk span{cursor:pointer;user-select:none}
+  .opts + .ta{margin-top:6px}
+  .ta.tall{min-height:64px}
+  .ta.one{min-height:0;margin-bottom:5px}
+  .chk{display:flex;flex-direction:column;gap:5px}
+  .chk span{background:#fff;border:2px solid #e2d6c2;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700}
+  .chk span::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid #cfc3b3;border-radius:4px;margin-right:8px;vertical-align:-3px;box-sizing:border-box}
+  .chk span.on{border-color:var(--green2);background:#EEF1EA}
+  .chk span.on::before{content:"✓";background:#5BA35B;border-color:#5BA35B;color:#fff;font-size:10px;font-weight:900;line-height:10px;text-align:center}
+  .send{background:#B06A4C;color:#fff;font-weight:900;text-align:center;border-radius:12px;padding:12px;font-size:15px}
+  .tip{font-size:11px;color:var(--gray);text-align:center;margin-top:8px}
+  .how{width:360px;margin-top:12px;background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.75;color:var(--ink)}
+  .how > b{display:block;font-size:14px;margin-bottom:2px;color:var(--green)}
+  .cmd{max-width:1100px;margin-top:26px;background:#fff;border-radius:16px;padding:16px 20px}
+  .cmd h2{font-size:16px;font-weight:900;margin-bottom:10px}
+  .cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+  .cmds div{background:var(--cream);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}
+  .cmds b{display:inline-block;background:var(--green);color:#fff;border-radius:8px;padding:1px 9px;margin-bottom:4px;font-size:13px}
+  .cmds span{display:block}
+  .cmds em{font-style:normal;font-size:11px;font-weight:700;color:#8A6A2E;background:#F5E6C8;border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+  .cmd .foot{font-size:13px;line-height:1.8;margin-top:12px;color:#6E655D}
+  .cmd .foot a{color:var(--green);font-weight:700;word-break:break-all}
+  @media (max-width:420px){ .phone,.form,.how{width:100%} }
+  .flow{max-width:1100px;margin-top:22px;background:#fff;border-radius:16px;padding:16px 20px;font-size:14px;line-height:1.8}
+  .flow b{color:var(--ink)}
+  .flow .free{color:#2e7d32;font-weight:700} .flow .cost{color:#C8413A;font-weight:700}
+</style>
+</head>
+<body>
+<h1>⭐ 凱莉小幫手怎麼用｜北極星客廳</h1>
+<p class="intro">2027 我們一起每週小復盤、每月線上聚會 ✨ 下面是小幫手在群組裡會做的事，還有週報長什麼樣子。灰色手機是群組裡看到的畫面，週報表單可以點點看～</p>
+
+<div class="cols">
+  <div class="col">
+    <h2>① 每週六：週報卡 <small>（早上 9 點）</small></h2>
+    <div class="phone">
+      <div class="bar">‹ 小天使飛向目標團（5）</div>
+      <div class="chat">
+        <div class="stamp">12/19（六）</div>
+
+        <!-- 週卡 -->
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card">
+              <div class="hd"><b>第 51 週 ‧ 週報時間到</b><span>12/14（一）– 12/20（日）‧ 週六、週日都可以填</span></div>
+              <div class="bd">
+                <div class="p"><span class="ck">⬜</span><span class="nm c1">kelly</span><span class="ot">把講座簡報做完</span></div>
+                <div class="p"><span class="ck">⬜</span><span class="nm c2">西卡</span><span class="ot">每天走 8000 步</span></div>
+                <div class="p"><span class="ck">⬜</span><span class="nm c3">品露</span><span class="ot">整理年度相簿</span></div>
+                <div class="p"><span class="ck">⬜</span><span class="nm c4">呼瑪</span><span class="ot">寫完年度回顧</span></div>
+                <div class="p"><span class="ck">⬜</span><span class="nm c5">袖珍</span><span class="ot">讀完一本書</span></div>
+                <div class="note">每個人名字旁邊是「上週定的本週 One Thing」，填完週報就輪到下週的囉 ✨</div>
+              </div>
+              <div class="ft"><div class="btn o">📝 填週報</div><div class="btn g">🏠 北極星客廳</div></div>
+            </div>
+          </div>
+          <span class="time">上午 9:00</span>
+        </div>
+
+        <!-- 西卡填完：她自己的 LINE 自動送一句 -->
+        <div class="row me">
+          <span class="time">上午 10:12</span>
+          <div class="bubble-text">✅ 我寫好了！</div>
+        </div>
+
+        <!-- 小幫手回覆 -->
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card kilo">
+              <div class="cheer">
+                <div class="e">🌟👏</div>
+                <b>西卡 寫好週報了！</b>
+                <p>這週的 One Thing：每天走 8000 步</p>
+                <div class="mini"><span class="c1">kelly</span><span class="c2 y">西卡 ✅</span><span class="c3">品露</span><span class="c4">呼瑪</span><span class="c5">袖珍</span></div>
+              </div>
+            </div>
+          </div>
+          <span class="time">上午 10:12</span>
+        </div>
+
+        <div class="stamp">12/20（日）</div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="bubble-text">🌟 品露、袖珍，記得填這週的週報喔～<br>打「週報」我就給你連結 😊</div>
+          </div>
+          <span class="time">下午 8:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="how"><b>怎麼用</b>
+      ‧ 名字旁邊是每個人「這週的 One Thing」（上週週報寫的下週行動）<br>
+      ‧ 週六、週日都可以填，按「📝 填週報」就打開表單<br>
+      ‧ 送出後，你的 LINE 會自動在群組說「✅ 我寫好了！」<br>
+      ‧ 週日晚上 8 點，小幫手會提醒還沒寫的人</div>
+  </div>
+
+  <div class="col">
+    <h2>② 按「填週報」打開的表單 <small>（可以點點看）</small></h2>
+    <div class="form" id="wform">
+      <div class="fh"><small>⭐ 北極星客廳</small><b>西卡的第 51 週</b><span>12/14 – 12/20 ‧ 也可以切換成補上週</span></div>
+      <div class="fb">
+        <div class="part">這週回顧</div>
+        <div class="q"><p>🎯 這週行動（One Thing）<em class="must">必填</em></p>
+          <div class="given">每天走 8000 步</div>
+          <div class="opts pick"><span class="on">✅ 完成</span><span>❌ 沒完成</span><span>💬 如說明</span></div>
+          <div class="ta">補充說明（可不填）：做到幾成、卡在哪裡……</div></div>
+        <div class="q"><p>🌱 這週要培養的小習慣 <small>（上週寫的，有做到就打勾）</small></p>
+          <div class="chk"><span class="on">早上喝一杯水</span><span>11 點前上床</span><span class="on">每天伸展 5 分鐘</span></div></div>
+        <div class="q"><p>✍️ 這週心得</p><div class="ta tall">想寫什麼都可以……</div></div>
+
+        <div class="part next">下週計畫</div>
+        <div class="q"><p>🎯 下週行動（One Thing）<em class="must">必填</em></p><div class="ta one">一行就好，例：週末爬一座山</div></div>
+        <div class="q"><p>🌱 下週要培養的小習慣 <small>（最多 3 個，可不填）</small></p>
+          <div class="ta one">1. 早上喝一杯水</div><div class="ta one">2. 11 點前上床</div><div class="ta one">3. ……</div></div>
+        <div class="send">送出</div>
+        <p class="tip">送出後，會用你的 LINE 在群組說一聲「我寫好了」</p>
+      </div>
+    </div>
+    <div class="how"><b>要寫什麼</b>
+      ‧ <b>這週行動</b>：完成／沒完成／如說明，想補充就寫在下面<br>
+      ‧ <b>小習慣</b>：上週寫的（最多 3 個），有做到就打勾<br>
+      ‧ <b>這週心得</b>：想寫什麼都可以<br>
+      ‧ <b>下週行動</b>：一行就好（必填）；<b>下週小習慣</b>：最多 3 個，可不填<br>
+      ‧ 寫錯了？再打開一次改，送出就會更新</div>
+  </div>
+  <div class="col">
+    <h2>③ 每月線上聚會：提醒＋出席</h2>
+    <div class="phone">
+      <div class="bar">‹ 小天使飛向目標團（5）</div>
+      <div class="chat">
+        <div class="stamp">1/28（四）</div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card">
+              <div class="hd"><b>📅 1 月線上聚會 ‧ 3 天後</b><span>這個月的復盤時間到囉</span></div>
+              <div class="bd">
+                <div class="p"><span class="ck">🗓️</span><span class="ot"><b>1/31（日）晚上 7:30</b></span></div>
+                <div class="p"><span class="ck">🎤</span><span class="ot">主持人：<span class="nm c1" style="display:inline-block;width:auto;padding:0 6px">kelly</span></span></div>
+                <div class="note">聚會前記得把這個月的週報補齊，月報會在聚會前放進北極星客廳 ✨</div>
+              </div>
+              <div class="ft"><div class="btn o">🎥 進入線上聚會</div><div class="btn g">🏠 北極星客廳</div></div>
+            </div>
+          </div>
+          <span class="time">上午 9:00</span>
+        </div>
+        <div class="stamp">1/31（日）</div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card">
+              <div class="hd"><b>⏰ 線上聚會 1 小時後開始</b><span>1/31（日）晚上 7:30 ‧ 主持人 kelly</span></div>
+              <div class="ft"><div class="btn o">🎥 進入線上聚會</div></div>
+            </div>
+          </div>
+          <span class="time">下午 6:30</span>
+        </div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="bubble-text">🙋 kelly，今天辛苦了！記得在群組記錄出席喔～<br>打「出席 1月」，後面接有來的人名字就好 😊</div>
+          </div>
+          <span class="time">下午 9:00</span>
+        </div>
+        <div class="row me">
+          <span class="time">下午 9:12</span>
+          <div class="bubble-text">出席 1月 kelly 西卡 品露 呼瑪 袖珍</div>
+        </div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="bubble-text">✅ 1 月出席已記錄（5 人）：<br>kelly、西卡、品露、呼瑪、袖珍<br><span style="color:#8F857C;font-size:12px">記錯了？重打一次「出席 1月 …」就會蓋掉</span></div>
+          </div>
+          <span class="time">下午 9:12</span>
+        </div>
+      </div>
+    </div>
+    <div class="how"><b>怎麼跑</b>
+      ‧ 每月一次，晚上 7:30，主持人輪流<br>
+      ‧ 聚會前 3 天、前 1 小時，小幫手會提醒＋給連結<br>
+      ‧ 聚會當晚 9 點，提醒主持人記錄出席：打「出席 1月」，後面接有來的人名字（不用 tag）<br>
+      ‧ 出席會出現在客廳每個人的個人頁<br>
+      ‧ 2 月休息、12 月是實體聚會，這兩個月不發提醒</div>
+  </div>
+  <div class="col">
+    <h2>④ 下次聚會日期投票</h2>
+    <div class="phone">
+      <div class="bar">‹ 小天使飛向目標團（5）</div>
+      <div class="chat">
+        <div class="stamp">1/31（日）</div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card">
+              <div class="hd"><b>🗳️ 3 月線上聚會投票</b><span>時間固定晚上 7:30，選一天就好 ‧ 2 月休息</span></div>
+              <div class="bd">
+                <div class="p"><span class="ck">🗓️</span><span class="ot"><b>3/28（日）</b>、<b>3/29（一）</b>、<b>3/30（二）</b> 選一天</span></div>
+                <div class="note">按下面的按鈕投票，改主意再按一次就好。每次有人投，小幫手會回目前票數；5 個人都投完自動開票 ✨</div>
+              </div>
+              <div class="ft vcol"><div class="btn o">28 號（日）</div><div class="btn o">29 號（一）</div><div class="btn o">30 號（二）</div></div>
+            </div>
+          </div>
+          <span class="time">下午 9:12</span>
+        </div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="bubble-text">🗳️ 西卡 投了 <b>29 號</b><br><span style="color:#8F857C;font-size:12px">目前：28 號 1 票（kelly）‧ 29 號 1 票（西卡）‧ 30 號 0 票<br>還沒投：品露、呼瑪、袖珍</span></div>
+          </div>
+          <span class="time">下午 9:14</span>
+        </div>
+        <div class="stamp">⋯ 大家陸續投票 ⋯</div>
+        <div class="row">
+          <div class="ava">⭐</div>
+          <div>
+            <div class="who">凱莉小幫手</div>
+            <div class="card">
+              <div class="hd"><b>🎉 3 月線上聚會定案！</b><span>5 個人都投完了</span></div>
+              <div class="bd">
+                <div class="p"><span class="ck">🗓️</span><span class="ot"><b>3/29（一）晚上 7:30</b></span></div>
+                <div class="p"><span class="ck">📊</span><span class="ot">28 號 1 票 ‧ <b>29 號 3 票</b> ‧ 30 號 1 票</span></div>
+                <div class="note">前 3 天、前 1 小時，小幫手會再提醒大家 ⏰</div>
+              </div>
+            </div>
+          </div>
+          <span class="time">下午 10:03</span>
+        </div>
+      </div>
+    </div>
+    <div class="how"><b>怎麼投票</b>
+      ‧ 主持人記好出席，小幫手就發下個月的投票卡<br>
+      ‧ 時間固定晚上 7:30，從 <b>28、29、30 號</b>選一天，按按鈕就投好了<br>
+      ‧ 改主意？再按另一天就會蓋掉<br>
+      ‧ 每有人投，小幫手會回目前票數和還沒投的人<br>
+      ‧ 5 個人都投完自動開票；沒投完的話主持人打「開票」；同票由主持人決定<br>
+      ‧ 定案後，聚會提醒就會用這個日期</div>
+  </div>
+</div>
+
+<div class="cmd">
+  <h2>💬 在群組打字，小幫手會回你</h2>
+  <div class="cmds">
+    <div><b>週報</b><span>給你填週報的連結（上週忘了也可以補）</span></div>
+    <div><b>客廳</b><span>打開北極星客廳，看大家的北極星和週報（打「北極星」也可以）</span></div>
+    <div><b>線上聚會</b><span>下次線上聚會的日期、時間、主持人 <em>即將開放</em></span></div>
+    <div><b>出席 1月 名字 名字</b><span>主持人聚會後記錄出席，例：出席 1月 kelly 西卡 品露 <em>即將開放</em></span></div>
+    <div><b>開票</b><span>日期還沒投完時，主持人可以先開票 <em>即將開放</em></span></div>
+  </div>
+  <p class="foot">🏠 北極星客廳：<a href="https://liff.line.me/2013160539-dlZ249zW">https://liff.line.me/2013160539-dlZ249zW</a>（第一次打開會用 LINE 登入、選一次你的名字）<br>
+  💡 週報要從 LINE 裡打開（按週報卡的按鈕最方便），送出後才會自動說「我寫好了」喔</p>
+</div>
+<script>
+// demo：點選項、打勾都會變
+document.querySelectorAll('#wform .pick span').forEach(function(s){ s.onclick=function(){ s.parentNode.querySelectorAll('span').forEach(function(x){x.classList.remove('on');}); s.classList.add('on'); }; });
+document.querySelectorAll('#wform .chk span').forEach(function(s){ s.onclick=function(){ s.classList.toggle('on'); }; });
+</script>
+</body>
+</html>
