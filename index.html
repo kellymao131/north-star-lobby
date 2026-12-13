@@ -96,7 +96,9 @@
   .box h4 small{font-weight:500;color:var(--mute);font-size:12px;margin-right:auto}
   .box dt{color:var(--mute);font-size:12px;margin-top:6px}
   .box dd{margin:0;white-space:pre-wrap}
-  .box .hb{display:block}
+  .box .hb{display:block;position:relative;padding-left:24px;color:var(--mute)}
+  .box .hb.ok{color:var(--ink)}
+  .box .hb.ok::before{content:"✓";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:4px;background:#5BA35B;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center}
   .area{margin-top:10px}
   .area b{font-size:13px}
   .empty{font-size:13px;color:var(--mute);text-align:center;padding:16px 0}
@@ -374,10 +376,10 @@ function setTab(t){
     $('pBody').innerHTML = ks.map(function(k){
       var r = D.reports[k][p.n], st = ST[r.st] || ST.note;
       return '<div class="box"><h4>第 '+isoWeek(k)+' 週 <small>'+range(k)+'</small><span class="st '+st[0]+'">'+st[1]+'</span></h4><dl>'+
-        '<dt>🎯 這週行動</dt><dd>'+esc(r.ot)+(r.note ? '\n<span style="color:#8F857C">'+esc(r.note)+'</span>' : '')+'</dd>'+
-        (r.habits.length ? '<dt>🌱 小習慣</dt><dd>'+r.habits.map(function(h){ return '<span class="hb">'+(h.ok?'✅':'⬜')+' '+esc(h.t)+'</span>'; }).join('')+'</dd>' : '')+
-        (r.feel ? '<dt>✍️ 心得</dt><dd>'+esc(r.feel)+'</dd>' : '')+
-        '<dt>➡️ 下週行動</dt><dd>'+esc(r.next)+'</dd></dl></div>';
+        '<dt>這週行動</dt><dd>'+esc(r.ot)+(r.note ? '\n<span style="color:#8F857C">'+esc(r.note)+'</span>' : '')+'</dd>'+
+        (r.habits.length ? '<dt>小習慣</dt><dd>'+r.habits.map(function(h){ return '<span class="hb'+(h.ok?' ok':'')+'">'+esc(h.t)+'</span>'; }).join('')+'</dd>' : '')+
+        (r.feel ? '<dt>心得</dt><dd>'+esc(r.feel)+'</dd>' : '')+
+        '<dt>下週行動</dt><dd>'+esc(r.next)+'</dd></dl></div>';
     }).join('') || '<p class="empty">還沒有週報</p>';
   } else {
     var g = D.goals[p.n];
