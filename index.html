@@ -99,6 +99,20 @@
   .box .hb{display:block;position:relative;padding-left:24px;color:var(--mute)}
   .box .hb.ok{color:var(--ink)}
   .box .hb.ok::before{content:"✓";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:4px;background:#5BA35B;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center}
+  .mpick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .mpick button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+  .mpick button.on{background:var(--wood);border-color:var(--wood);color:#fff}
+  .msum{display:flex;gap:8px;margin-bottom:10px}
+  .msum div{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--mute)}
+  .msum b{display:block;font-size:22px;color:var(--ink)}
+  .mrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--line)}
+  .mrow:first-of-type{border-top:0}
+  .mrow .wk{flex:0 0 58px;color:var(--mute);font-size:12px;padding-top:1px}
+  .mrow .tx{flex:1}
+  .mrow .st{flex:0 0 auto}
+  .hcount{display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--line)}
+  .hcount:first-of-type{border-top:0}
+  .hcount b{color:#5BA35B}
   .area{margin-top:10px}
   .area b{font-size:13px}
   .empty{font-size:13px;color:var(--mute);text-align:center;padding:16px 0}
@@ -224,7 +238,7 @@
   <div class="sh"><div class="av" id="pAv"></div><div><h3 id="pName"></h3><small id="pSub"></small></div><button class="x" id="close" type="button" aria-label="關閉">×</button></div>
   <div class="sb">
     <div class="star" id="pStar"></div>
-    <div class="tabs"><button type="button" class="on" data-t="week">週報紀錄</button><button type="button" data-t="goal">2027 北極星</button></div>
+    <div class="tabs"><button type="button" class="on" data-t="week">週報紀錄</button><button type="button" data-t="month">月報</button><button type="button" data-t="goal">2027 北極星</button></div>
     <div id="pBody"></div>
   </div>
 </div>
@@ -381,6 +395,8 @@ function setTab(t){
         (r.feel ? '<dt>心得</dt><dd>'+esc(r.feel)+'</dd>' : '')+
         '<dt>下週行動</dt><dd>'+esc(r.next)+'</dd></dl></div>';
     }).join('') || '<p class="empty">還沒有週報</p>';
+  } else if (t === 'month'){
+    renderMonth(p, null);
   } else {
     var g = D.goals[p.n];
     if (!g){ $('pBody').innerHTML = '<p class="empty">還沒寫 2027 北極星</p>'; return; }
@@ -397,6 +413,32 @@ function setTab(t){
   }
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){ b.onclick = function(){ setTab(b.dataset.t); }; });
+
+/* ===== 月報：把這個月的週報整理在一起（週一在哪個月就算哪個月） ===== */
+function renderMonth(p, ym){
+  var ks = Object.keys(D.reports).filter(function(k){ return D.reports[k][p.n]; }).sort();
+  if (!ks.length){ $('pBody').innerHTML = '<p class="empty">還沒有週報，寫了週報就會自動整理成月報</p>'; return; }
+  var months = []; ks.forEach(function(k){ var m = k.slice(0,7); if (months.indexOf(m) < 0) months.push(m); });
+  if (!ym || months.indexOf(ym) < 0) ym = months[months.length-1];
+  var wk = ks.filter(function(k){ return k.slice(0,7) === ym; });
+  var rs = wk.map(function(k){ return D.reports[k][p.n]; });
+  var done = rs.filter(function(r){ return r.st === 'done'; }).length;
+  var hb = {}, order = [];
+  rs.forEach(function(r){ r.habits.forEach(function(h){ if (!hb[h.t]){ hb[h.t] = {ok:0, n:0}; order.push(h.t); } hb[h.t].n++; if (h.ok) hb[h.t].ok++; }); });
+  var hOk = 0, hN = 0; order.forEach(function(t){ hOk += hb[t].ok; hN += hb[t].n; });
+  var mLabel = function(m){ return (+m.slice(5))+' 月'; };
+  var html = '<div class="mpick">'+months.slice().reverse().map(function(m){ return '<button type="button" data-m="'+m+'"'+(m===ym?' class="on"':'')+'>'+(m.slice(0,4)!==String(new Date().getFullYear())?m.slice(0,4)+' ':'')+mLabel(m)+'</button>'; }).join('')+'</div>';
+  html += '<div class="msum"><div><b>'+wk.length+'</b>週有寫週報</div><div><b>'+done+' / '+wk.length+'</b>One Thing 完成</div>'+(hN?'<div><b>'+hOk+' / '+hN+'</b>小習慣打勾</div>':'')+'</div>';
+  html += '<div class="box"><h4>每週的 One Thing</h4>'+wk.map(function(k, i){
+    var r = rs[i], st = ST[r.st] || ST.note;
+    return '<div class="mrow"><span class="wk">第 '+isoWeek(k)+' 週<br>'+md(k)+'</span><span class="tx">'+esc(r.ot)+(r.note?'<br><span style="color:#8F857C">'+esc(r.note)+'</span>':'')+'</span><span class="st '+st[0]+'">'+st[1]+'</span></div>';
+  }).join('')+'</div>';
+  if (order.length) html += '<div class="box"><h4>小習慣</h4>'+order.map(function(t){ return '<div class="hcount"><span>'+esc(t)+'</span><b>'+hb[t].ok+' / '+hb[t].n+' 週</b></div>'; }).join('')+'</div>';
+  var feels = wk.map(function(k, i){ return rs[i].feel ? '<dt>第 '+isoWeek(k)+' 週</dt><dd>'+esc(rs[i].feel)+'</dd>' : ''; }).join('');
+  if (feels) html += '<div class="box"><h4>這個月的心得</h4><dl>'+feels+'</dl></div>';
+  $('pBody').innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll('.mpick button'), function(b){ b.onclick = function(){ renderMonth(p, b.dataset.m); }; });
+}
 
 /* ===== 週報表單 ===== */
 var F = {wk: SHOW_WK, st: ''};
@@ -472,6 +514,7 @@ function mockApi(b){
   var reports = {}; reports[pw] = {kelly:{ot:'做完講座大綱',st:'done',note:'',habits:[],feel:'大綱定了心就定了',next:'把講座簡報做完',nextHabits:['早上喝一杯水','11 點前上床']},
                                    '西卡':{ot:'每天走 8000 步',st:'note',note:'下雨三天沒走',habits:[],feel:'改去百貨公司走',next:'週末爬一座山',nextHabits:[]}};
   reports[lw] = {kelly:{ot:'把講座簡報做完',st:'done',note:'',habits:[{t:'早上喝一杯水',ok:true},{t:'11 點前上床',ok:false}],feel:'簡報做完了，好爽',next:'講座順利上完',nextHabits:['早上喝一杯水','每天伸展 5 分鐘']}};
+  reports[THIS_WK] = {kelly:{ot:'講座順利上完',st:'not',note:'',habits:[{t:'早上喝一杯水',ok:true},{t:'每天伸展 5 分鐘',ok:true}],feel:'講座延期了，但多了時間準備',next:'寫完年度回顧',nextHabits:[]}};
   if (b.action === 'saveReport') return Promise.resolve({ok:true});
   return Promise.resolve({ok:true, me:'kelly', reports:reports, goalUrl:'#',
     areas:[{key:'health',icon:'💪',name:'健康',qs:['2027 想讓身體多做什麼？','有沒有想挑戰的比賽或體驗？']}],
